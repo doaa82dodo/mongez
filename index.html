@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيقي الجامعي | الإدارة الأكاديمية الذكية</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f3ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    },
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts: Cairo -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Canvas Confetti CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.05);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(99, 102, 241, 0.4);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(99, 102, 241, 0.7);
+        }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-300 pb-12">
+
+    <!-- Navigation Header -->
+    <header class="sticky top-0 z-30 bg-white/80 dark:bg-slate-800/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-700 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
+            <!-- Logo & Title -->
+            <div class="flex items-center space-x-3 space-x-reverse">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30">
+                    <i class="fa-solid fa-graduation-cap text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold bg-gradient-to-r from-indigo-600 to-violet-500 bg-clip-text text-transparent">
+                        إدارتي الأكاديمية
+                    </h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">منظم المهام والجدول الجامعي</p>
+                </div>
+            </div>
+
+            <!-- Controls & Theme Toggle -->
+            <div class="flex items-center space-x-3 space-x-reverse">
+                <!-- Notifications Permission Button -->
+                <button id="notif-btn" onclick="requestNotificationPermission()" class="hidden text-xs bg-indigo-50 dark:bg-slate-700 hover:bg-indigo-100 text-indigo-600 dark:text-indigo-300 px-3 py-2 rounded-lg transition items-center space-x-1 space-x-reverse">
+                    <i class="fa-regular fa-bell"></i>
+                    <span>تفعيل التنبيهات</span>
+                </button>
+
+                <!-- Dark/Light Theme Toggle Button -->
+                <button id="theme-toggle" onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-amber-400 hover:bg-slate-200 dark:hover:bg-slate-600 transition shadow-inner">
+                    <i id="theme-icon" class="fa-solid fa-moon text-lg"></i>
+                </button>
+
+                <!-- Add Task Quick Button -->
+                <button onclick="openModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-lg shadow-indigo-500/25 transition transform active:scale-95 flex items-center space-x-2 space-x-reverse">
+                    <i class="fa-solid fa-plus"></i>
+                    <span class="hidden sm:inline">إضافة مهمة جديدة</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
+
+        <!-- Motivational & Progress Hero Banner -->
+        <section class="bg-gradient-to-r from-indigo-900 via-indigo-800 to-slate-900 rounded-3xl p-6 md:p-8 text-white shadow-xl relative overflow-hidden mb-8 border border-indigo-500/20">
+            <!-- Background Glow Decoration -->
+            <div class="absolute -right-10 -bottom-10 w-60 h-60 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -left-10 -top-10 w-60 h-60 bg-violet-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="relative z-10 grid md:grid-cols-3 gap-6 items-center">
+                <!-- Text & Motivation -->
+                <div class="md:col-span-2 space-y-3">
+                    <div class="inline-flex items-center space-x-2 space-x-reverse px-3 py-1 bg-white/10 rounded-full text-xs font-medium text-indigo-200 backdrop-blur-md">
+                        <i class="fa-solid fa-fire text-amber-400"></i>
+                        <span id="date-display">...</span>
+                    </div>
+                    <h2 class="text-2xl md:text-3xl font-extrabold leading-tight" id="motivation-title">
+                        مرحباً بك في مساحتك الأكاديمية!
+                    </h2>
+                    <p class="text-indigo-200 text-sm md:text-base leading-relaxed" id="motivation-quote">
+                        "النجاح في الجامعة ليس وليد الحظ، بل نتيجة تخطيط مستمر وخطوات صغيرة يومية."
+                    </p>
+                </div>
+
+                <!-- Circular / Bar Progress Widget -->
+                <div class="bg-white/10 backdrop-blur-md p-5 rounded-2xl border border-white/10 flex flex-col justify-between space-y-4">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs font-semibold text-indigo-200">نسبة إنجاز المهام الكلية</span>
+                        <span id="progress-percent-text" class="text-lg font-black text-amber-400">0%</span>
+                    </div>
+                    <!-- Progress bar line -->
+                    <div class="w-full bg-slate-900/50 h-3 rounded-full overflow-hidden p-0.5">
+                        <div id="progress-bar-fill" class="bg-gradient-to-r from-amber-400 to-emerald-400 h-full rounded-full transition-all duration-700 ease-out" style="width: 0%"></div>
+                    </div>
+                    <div class="flex justify-between text-xs text-indigo-200 pt-1">
+                        <span>المهام المنجزة: <strong id="completed-count-badge" class="text-white">0</strong></span>
+                        <span>المتبقية: <strong id="pending-count-badge" class="text-white">0</strong></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quick Stats Grid -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm flex items-center space-x-4 space-x-reverse">
+                <div class="w-12 h-12 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xl shrink-0">
+                    <i class="fa-solid fa-list-check"></i>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">إجمالي المهام</p>
+                    <h3 id="stat-total" class="text-2xl font-bold mt-0.5">0</h3>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm flex items-center space-x-4 space-x-reverse">
+                <div class="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xl shrink-0">
+                    <i class="fa-solid fa-spinner"></i>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">قيد التنفيذ</p>
+                    <h3 id="stat-pending" class="text-2xl font-bold mt-0.5 text-amber-600 dark:text-amber-400">0</h3>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm flex items-center space-x-4 space-x-reverse">
+                <div class="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl shrink-0">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">مكتملة بنجاح</p>
+                    <h3 id="stat-completed" class="text-2xl font-bold mt-0.5 text-emerald-600 dark:text-emerald-400">0</h3>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm flex items-center space-x-4 space-x-reverse">
+                <div class="w-12 h-12 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 flex items-center justify-center text-xl shrink-0">
+                    <i class="fa-solid fa-clock font-bold"></i>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">مهام اليوم</p>
+                    <h3 id="stat-today" class="text-2xl font-bold mt-0.5 text-rose-600 dark:text-rose-400">0</h3>
+                </div>
+            </div>
+        </section>
+
+        <!-- Filter Bar & Search -->
+        <section class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm mb-6 flex flex-col md:flex-row gap-4 items-center justify-between">
+            <!-- Search input -->
+            <div class="relative w-full md:w-80">
+                <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-3.5 text-slate-400 text-sm"></i>
+                <input type="text" id="search-input" oninput="filterTasks()" placeholder="ابحث عن مهمة أو مادة..." class="w-full pl-4 pr-10 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+            </div>
+
+            <!-- Filter Categories & Priority Pills -->
+            <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+                <!-- Status Filter -->
+                <select id="filter-status" onchange="filterTasks()" class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <option value="all">كل الحالات</option>
+                    <option value="pending">المتأخرة والقادمة</option>
+                    <option value="completed">المكتملة</option>
+                </select>
+
+                <!-- Category Filter -->
+                <select id="filter-category" onchange="filterTasks()" class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <option value="all">كل التصنيفات</option>
+                    <option value="واجب">واجبات دراسية</option>
+                    <option value="اختبار">اختبارات ومواضيع</option>
+                    <option value="مشروع">مشاريع وعروض</option>
+                    <option value="مراجعة">مراجعة وتلخيص</option>
+                    <option value="محاضرة">حضور محاضرات</option>
+                </select>
+
+                <!-- Priority Filter -->
+                <select id="filter-priority" onchange="filterTasks()" class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <option value="all">كل الأولويات</option>
+                    <option value="high">أولوية قصوى (عالية)</option>
+                    <option value="medium">أولوية متوسطة</option>
+                    <option value="low">أولوية منخفضة</option>
+                </select>
+            </div>
+        </section>
+
+        <!-- Main Task List Container -->
+        <section>
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold flex items-center space-x-2 space-x-reverse">
+                    <i class="fa-solid fa-calendar-day text-indigo-500"></i>
+                    <span>جدول المهام والأعمال</span>
+                </h3>
+                <span id="task-counter-text" class="text-xs text-slate-500 dark:text-slate-400">يعرض 0 مهام</span>
+            </div>
+
+            <!-- Empty State -->
+            <div id="empty-state" class="hidden text-center py-16 bg-white dark:bg-slate-800 rounded-3xl border border-dashed border-slate-300 dark:border-slate-700 p-8">
+                <div class="w-16 h-16 bg-indigo-50 dark:bg-slate-700 rounded-full flex items-center justify-center mx-auto text-indigo-500 text-2xl mb-4">
+                    <i class="fa-solid fa-folder-open"></i>
+                </div>
+                <h4 class="text-lg font-bold mb-1">لا توجد مهام مطابقة حالياً</h4>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mb-6">استمتع بوقتاً ممتعاً، أو أضف واجبات واختبارات جديدة لجدولك الدراسي.</p>
+                <button onclick="openModal()" class="inline-flex items-center space-x-2 space-x-reverse bg-indigo-600 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-md hover:bg-indigo-700 transition">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>إضافة أول مهمة</span>
+                </button>
+            </div>
+
+            <!-- Task List Grid -->
+            <div id="tasks-container" class="space-y-4">
+                <!-- Task Cards dynamically generated via JavaScript -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Add/Edit Task Modal -->
+    <div id="task-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 opacity-0 pointer-events-none transition-all duration-300">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 w-full max-w-lg overflow-hidden transform scale-95 transition-transform duration-300" id="modal-box">
+            
+            <!-- Modal Header -->
+            <div class="bg-slate-50 dark:bg-slate-900/50 px-6 py-4 border-b border-slate-200 dark:border-slate-700 flex justify-between items-center">
+                <h3 id="modal-title" class="text-lg font-bold flex items-center space-x-2 space-x-reverse">
+                    <i class="fa-solid fa-pen-to-square text-indigo-500"></i>
+                    <span>إضافة مهمة أكاديمية جديدة</span>
+                </h3>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition text-lg w-8 h-8 rounded-full flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Modal Form -->
+            <form id="task-form" onsubmit="saveTask(event)" class="p-6 space-y-4">
+                <input type="hidden" id="task-id">
+
+                <!-- Task Name -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">اسم المهمة / التكليف *</label>
+                    <input type="text" id="task-title" required placeholder="مثال: تسليم تقرير مختبر الفيزياء" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <!-- Subject / Course Name -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">المادة الدراسية *</label>
+                    <input type="text" id="task-subject" required placeholder="مثال: الفيزياء العامة 101" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <!-- Category & Priority Row -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">تصنيف المهمة</label>
+                        <select id="task-category" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="واجب">واجب دراسي</option>
+                            <option value="اختبار">اختبار / امتحان</option>
+                            <option value="مشروع">مشروع / بحث</option>
+                            <option value="مراجعة">مراجعة وتلخيص</option>
+                            <option value="محاضرة">محاضرة جامعية</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">مستوى الأولوية</label>
+                        <select id="task-priority" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="high">قصوى (عالية)</option>
+                            <option value="medium" selected>متوسطة</option>
+                            <option value="low">منخفضة</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Schedule: Start Date & Time -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">وقت البداية *</label>
+                        <input type="datetime-local" id="task-start" required class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">وقت التسليم / النهاية *</label>
+                        <input type="datetime-local" id="task-end" required class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+
+                <!-- Reminder Alert Option -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">التذكير التلقائي</label>
+                    <select id="task-reminder" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="15">قبل البداية بـ 15 دقيقة</option>
+                        <option value="30">قبل البداية بـ 30 دقيقة</option>
+                        <option value="60">قبل البداية بـ ساعة واحدة</option>
+                        <option value="1440">قبل موعد البداية بـ يوم كامل</option>
+                        <option value="0">بدون تذكير</option>
+                    </select>
+                </div>
+
+                <!-- Notes / Details -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">ملاحظات إضافية</label>
+                    <textarea id="task-notes" rows="2" placeholder="أضف تفاصيل أخرى مثل رابط المحاضرة أو المتطلبات..." class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                </div>
+
+                <!-- Form Footer Actions -->
+                <div class="flex justify-end space-x-3 space-x-reverse pt-2">
+                    <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition">إلغاء</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-lg shadow-indigo-500/25 transition">حفظ المهمة</button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+    <!-- Notification Toast Element -->
+    <div id="toast" class="fixed bottom-5 left-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-2xl border border-slate-700 flex items-center space-x-3 space-x-reverse pointer-events-none">
+        <div id="toast-icon" class="text-emerald-400 text-lg">
+            <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <div>
+            <h5 id="toast-title" class="text-xs font-bold">إشعار</h5>
+            <p id="toast-msg" class="text-xs text-slate-300">تم تحديث البيانات بنجاح.</p>
+        </div>
+    </div>
+
+    <script>
+        // State variables
+        let tasks = [];
+        let isDarkMode = true;
+
+        // Dynamic Motivational Messages based on Completion Rate
+        const motivationalQuotes = [
+            { threshold: 0, title: "بداية رحلة جديدة! 🚀", quote: "خطوة واحدة تصنع فارقاً، ابدأ بإنجاز أول مهمة واستمتع بالشعور بالتقدم." },
+            { threshold: 25, title: "انطلاقة رائعة! 🌱", quote: "أنت تبني عادات النجاح اليومية، واصل طريقك نحو التميز الأكاديمي." },
+            { threshold: 50, title: "منتصف الطريق! 🔥", quote: "أنجزت نصف المهام تقريباً! استمر بنفس العزيمة، النجاح بات قريباً جداً." },
+            { threshold: 75, title: "أداء استثنائي! ✨", quote: "لم يتبقَّ سوى القليل جداً! لمسات أسطورية أخيرة وتتوج يومك بالكامل." },
+            { threshold: 100, title: "إنجاز أسطوري مكتمل! 🎉🎓", quote: "أتممت جميع مهامك بنجاح باهر! أنت المالك الحقيقي لوقتك، استمتع باستراحتك." }
+        ];
+
+        // Default Sample Academic Tasks for initial load
+        const sampleTasks = [
+            {
+                id: '1',
+                title: 'إعداد وتنسيق تقرير مختبر الفيزياء 101',
+                subject: 'الفيزياء العامة',
+                category: 'واجب',
+                priority: 'high',
+                start: getRelativeDateTime(0, 10, 0),
+                end: getRelativeDateTime(0, 18, 0),
+                reminder: '30',
+                notes: 'تأكد من إدراج الرسم البياني لتجربة تسارع الجاذبية في الصفحة الأخيرة.',
+                completed: false,
+                notified: false
+            },
+            {
+                id: '2',
+                title: 'مراجعة الفصل الثالث والرابع - قواعد البيانات SQL',
+                subject: 'قواعد البيانات',
+                category: 'مراجعة',
+                priority: 'medium',
+                start: getRelativeDateTime(1, 14, 0),
+                end: getRelativeDateTime(1, 16, 30),
+                reminder: '60',
+                notes: 'التركيز على أسئلة العلاقات والـ Joins المتوقعة في الاختبار.',
+                completed: false,
+                notified: false
+            },
+            {
+                id: '3',
+                title: 'تسليم العرض التقديمي لمشروع التخرج',
+                subject: 'مشروع التخرج',
+                category: 'مشروع',
+                priority: 'high',
+                start: getRelativeDateTime(2, 9, 0),
+                end: getRelativeDateTime(2, 23, 59),
+                reminder: '1440',
+                notes: 'رفع الشرائح بصيغة PDF على منصة الجامعة قبل منتصف الليل.',
+                completed: true,
+                notified: false
+            }
+        ];
+
+        // Helper to generate dynamic dates (offset in days and specific hour/minute)
+        function getRelativeDateTime(offsetDays, hour, min) {
+            const date = new Date();
+            date.setDate(date.getDate() + offsetDays);
+            date.setHours(hour, min, 0, 0);
+            return date.toISOString().slice(0, 16);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            loadTasks();
+            updateDateDisplay();
+            renderTasks();
+            
+            // Check for notifications permissions
+            if ('Notification' in window && Notification.permission === 'default') {
+                document.getElementById('notif-btn').classList.remove('hidden');
+                document.getElementById('notif-btn').classList.add('flex');
+            }
+
+            // Periodic task reminder checker (every 30 seconds)
+            setInterval(checkReminders, 30000);
+        });
+
+        // Theme Toggle System
+        function initTheme() {
+            const savedTheme = localStorage.getItem('uni_theme');
+            if (savedTheme === 'light') {
+                isDarkMode = false;
+                document.documentElement.classList.remove('dark');
+                document.getElementById('theme-icon').className = 'fa-solid fa-sun text-amber-500';
+            } else {
+                isDarkMode = true;
+                document.documentElement.classList.add('dark');
+                document.getElementById('theme-icon').className = 'fa-solid fa-moon text-amber-400';
+            }
+        }
+
+        function toggleTheme() {
+            isDarkMode = !isDarkMode;
+            if (isDarkMode) {
+                document.documentElement.classList.add('dark');
+                localStorage.setItem('uni_theme', 'dark');
+                document.getElementById('theme-icon').className = 'fa-solid fa-moon text-amber-400';
+            } else {
+                document.documentElement.classList.remove('dark');
+                localStorage.setItem('uni_theme', 'light');
+                document.getElementById('theme-icon').className = 'fa-solid fa-sun text-amber-500';
+            }
+        }
+
+        function updateDateDisplay() {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const todayStr = new Date().toLocaleDateString('ar-SA', options);
+            document.getElementById('date-display').innerText = todayStr;
+        }
+
+        function loadTasks() {
+            const savedData = localStorage.getItem('uni_tasks_data');
+            if (savedData) {
+                try {
+                    tasks = JSON.parse(savedData);
+                } catch (e) {
+                    tasks = sampleTasks;
+                }
+            } else {
+                tasks = sampleTasks;
+                saveTasksToStorage();
+            }
+        }
+
+        function saveTasksToStorage() {
+            localStorage.setItem('uni_tasks_data', JSON.stringify(tasks));
+        }
+
+        function renderTasks() {
+            const container = document.getElementById('tasks-container');
+            const emptyState = document.getElementById('empty-state');
+
+            // Apply Search & Filters
+            const searchValue = document.getElementById('search-input').value.toLowerCase().trim();
+            const statusFilter = document.getElementById('filter-status').value;
+            const categoryFilter = document.getElementById('filter-category').value;
+            const priorityFilter = document.getElementById('filter-priority').value;
+
+            const filteredTasks = tasks.filter(t => {
+                const matchesSearch = t.title.toLowerCase().includes(searchValue) || t.subject.toLowerCase().includes(searchValue);
+                const matchesStatus = statusFilter === 'all' ? true : (statusFilter === 'completed' ? t.completed : !t.completed);
+                const matchesCategory = categoryFilter === 'all' ? true : t.category === categoryFilter;
+                const matchesPriority = priorityFilter === 'all' ? true : t.priority === priorityFilter;
+                return matchesSearch && matchesStatus && matchesCategory && matchesPriority;
+            });
+
+            // Sort by start date ascending
+            filteredTasks.sort((a, b) => new Date(a.start) - new Date(b.start));
+
+            document.getElementById('task-counter-text').innerText = `يعرض ${filteredTasks.length} من إجمالي ${tasks.length} مهمة`;
+
+            if (filteredTasks.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                container.innerHTML = filteredTasks.map(task => createTaskCardHTML(task)).join('');
+            }
+
+            updateStatsAndMotivation();
+        }
+
+        function filterTasks() {
+            renderTasks();
+        }
+
+        function createTaskCardHTML(task) {
+            const isCompleted = task.completed;
+            const startDate = new Date(task.start);
+            const endDate = new Date(task.end);
+
+            const formatOptions = { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+            const startStr = startDate.toLocaleDateString('ar-SA', formatOptions);
+            const endStr = endDate.toLocaleDateString('ar-SA', formatOptions);
+
+            // Priority Styles
+            let priorityBadge = '';
+            if (task.priority === 'high') {
+                priorityBadge = `<span class="px-2.5 py-1 bg-rose-100 dark:bg-rose-950/80 text-rose-700 dark:text-rose-300 text-[11px] font-bold rounded-lg"><i class="fa-solid fa-triangle-exclamation ml-1"></i>قصوى</span>`;
+            } else if (task.priority === 'medium') {
+                priorityBadge = `<span class="px-2.5 py-1 bg-amber-100 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300 text-[11px] font-bold rounded-lg"><i class="fa-solid fa-circle-dot ml-1"></i>متوسطة</span>`;
+            } else {
+                priorityBadge = `<span class="px-2.5 py-1 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-[11px] font-bold rounded-lg">عادية</span>`;
+            }
+
+            // Category Icons & Color
+            const categoryStyles = {
+                'واجب': { icon: 'fa-book-bookmark', class: 'bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400' },
+                'اختبار': { icon: 'fa-file-pen', class: 'bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400' },
+                'مشروع': { icon: 'fa-diagram-project', class: 'bg-purple-50 text-purple-600 dark:bg-purple-950/60 dark:text-purple-400' },
+                'مراجعة': { icon: 'fa-brain', class: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400' },
+                'محاضرة': { icon: 'fa-chalkboard-user', class: 'bg-sky-50 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400' }
+            };
+            const catStyle = categoryStyles[task.category] || categoryStyles['واجب'];
+
+            return `
+                <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700/80 shadow-sm hover:shadow-md transition duration-200 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 ${isCompleted ? 'opacity-70 bg-slate-50/50 dark:bg-slate-800/40' : ''}">
+                    
+                    <!-- Right Part: Checkbox & Task Information -->
+                    <div class="flex items-start space-x-4 space-x-reverse flex-1">
+                        <!-- Custom Toggle Checkbox -->
+                        <button onclick="toggleTaskStatus('${task.id}')" class="mt-1 shrink-0 w-7 h-7 rounded-xl border-2 ${isCompleted ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 dark:border-slate-600 hover:border-indigo-500'} flex items-center justify-center transition">
+                            ${isCompleted ? '<i class="fa-solid fa-check text-sm"></i>' : ''}
+                        </button>
+
+                        <div class="space-y-2 flex-1">
+                            <!-- Category Badge + Subject + Priority -->
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-lg text-xs font-semibold ${catStyle.class} flex items-center space-x-1 space-x-reverse">
+                                    <i class="fa-solid ${catStyle.icon} text-[10px]"></i>
+                                    <span>${task.category}</span>
+                                </span>
+                                <span class="text-xs font-bold text-slate-500 dark:text-slate-400">| ${task.subject}</span>
+                                ${priorityBadge}
+                            </div>
+
+                            <!-- Task Title -->
+                            <h4 class="text-base font-bold text-slate-800 dark:text-slate-100 leading-snug ${isCompleted ? 'line-through text-slate-400 dark:text-slate-500' : ''}">
+                                ${task.title}
+                            </h4>
+
+                            <!-- Timeline & Schedule Info -->
+                            <div class="flex flex-wrap items-center gap-y-1 gap-x-4 text-xs text-slate-500 dark:text-slate-400">
+                                <div class="flex items-center space-x-1 space-x-reverse text-indigo-600 dark:text-indigo-400 font-medium">
+                                    <i class="fa-regular fa-clock"></i>
+                                    <span>البداية: ${startStr}</span>
+                                </div>
+                                <div class="flex items-center space-x-1 space-x-reverse text-rose-500 font-medium">
+                                    <i class="fa-solid fa-flag-checkered"></i>
+                                    <span>النهاية: ${endStr}</span>
+                                </div>
+                            </div>
+
+                            ${task.notes ? `<p class="text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-900/50 p-2 rounded-lg border border-slate-100 dark:border-slate-800 mt-2">${task.notes}</p>` : ''}
+                        </div>
+                    </div>
+
+                    <!-- Left Part: Quick Actions -->
+                    <div class="flex items-center space-x-2 space-x-reverse self-end md:self-center border-t md:border-t-0 pt-3 md:pt-0 w-full md:w-auto justify-end border-slate-100 dark:border-slate-700">
+                        <button onclick="editTask('${task.id}')" title="تعديل المهمة" class="p-2 text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </button>
+                        <button onclick="deleteTask('${task.id}')" title="حذف المهمة" class="p-2 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+
+                </div>
+            `;
+        }
+
+        function toggleTaskStatus(id) {
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                saveTasksToStorage();
+                renderTasks();
+
+                if (task.completed) {
+                    showToast("تهانينا! 🎉", "تم إنجاز المهمة بنجاح.");
+                    triggerConfetti();
+                } else {
+                    showToast("تنبيه", "تم إعادة نقل المهمة إلى قائمة التنفيذ.");
+                }
+            }
+        }
+
+        function deleteTask(id) {
+            tasks = tasks.filter(t => t.id !== id);
+            saveTasksToStorage();
+            renderTasks();
+            showToast("تم الحذف", "تمت إزالة المهمة من جدولة أعمالك.");
+        }
+
+        function openModal(isEdit = false) {
+            const modal = document.getElementById('task-modal');
+            const box = document.getElementById('modal-box');
+            
+            if (!isEdit) {
+                document.getElementById('task-form').reset();
+                document.getElementById('task-id').value = '';
+                document.getElementById('modal-title').innerHTML = `<i class="fa-solid fa-pen-to-square text-indigo-500"></i><span>إضافة مهمة أكاديمية جديدة</span>`;
+                
+                // Set default dates
+                const now = new Date();
+                const later = new Date(now.getTime() + (2 * 60 * 60 * 1000));
+                document.getElementById('task-start').value = now.toISOString().slice(0, 16);
+                document.getElementById('task-end').value = later.toISOString().slice(0, 16);
+            }
+
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            box.classList.remove('scale-95');
+            box.classList.add('scale-100');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('task-modal');
+            const box = document.getElementById('modal-box');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            box.classList.remove('scale-100');
+            box.classList.add('scale-95');
+        }
+
+        function editTask(id) {
+            const task = tasks.find(t => t.id === id);
+            if (!task) return;
+
+            document.getElementById('task-id').value = task.id;
+            document.getElementById('task-title').value = task.title;
+            document.getElementById('task-subject').value = task.subject;
+            document.getElementById('task-category').value = task.category;
+            document.getElementById('task-priority').value = task.priority;
+            document.getElementById('task-start').value = task.start;
+            document.getElementById('task-end').value = task.end;
+            document.getElementById('task-reminder').value = task.reminder || '30';
+            document.getElementById('task-notes').value = task.notes || '';
+
+            document.getElementById('modal-title').innerHTML = `<i class="fa-solid fa-pen-to-square text-indigo-500"></i><span>تعديل المهمة الأكاديمية</span>`;
+            openModal(true);
+        }
+
+        function saveTask(event) {
+            event.preventDefault();
+
+            const taskId = document.getElementById('task-id').value;
+            const title = document.getElementById('task-title').value.trim();
+            const subject = document.getElementById('task-subject').value.trim();
+            const category = document.getElementById('task-category').value;
+            const priority = document.getElementById('task-priority').value;
+            const start = document.getElementById('task-start').value;
+            const end = document.getElementById('task-end').value;
+            const reminder = document.getElementById('task-reminder').value;
+            const notes = document.getElementById('task-notes').value.trim();
+
+            if (new Date(end) < new Date(start)) {
+                showToast("خطأ بالجدول الزمني", "وقت النهاية يجب أن يكون بعد وقت البداية!");
+                return;
+            }
+
+            if (taskId) {
+                // Edit existing
+                const taskIndex = tasks.findIndex(t => t.id === taskId);
+                if (taskIndex !== -1) {
+                    tasks[taskIndex] = { ...tasks[taskIndex], title, subject, category, priority, start, end, reminder, notes, notified: false };
+                }
+                showToast("تم التحديث", "تم حفظ التغيرات بجدول المهمة.");
+            } else {
+                // Add new
+                const newTask = {
+                    id: Date.now().toString(),
+                    title,
+                    subject,
+                    category,
+                    priority,
+                    start,
+                    end,
+                    reminder,
+                    notes,
+                    completed: false,
+                    notified: false
+                };
+                tasks.push(newTask);
+                showToast("تمت الإضافة 🚀", "تم إدراج المهمة الجديدة في جدولك الدراسية.");
+            }
+
+            saveTasksToStorage();
+            closeModal();
+            renderTasks();
+        }
+
+        function updateStatsAndMotivation() {
+            const total = tasks.length;
+            const completed = tasks.filter(t => t.completed).length;
+            const pending = total - completed;
+
+            // Today's tasks count
+            const todayStr = new Date().toISOString().slice(0, 10);
+            const todayTasksCount = tasks.filter(t => t.start.startsWith(todayStr) || t.end.startsWith(todayStr)).length;
+
+            document.getElementById('stat-total').innerText = total;
+            document.getElementById('stat-pending').innerText = pending;
+            document.getElementById('stat-completed').innerText = completed;
+            document.getElementById('stat-today').innerText = todayTasksCount;
+
+            document.getElementById('completed-count-badge').innerText = completed;
+            document.getElementById('pending-count-badge').innerText = pending;
+
+            // Calculate percentage
+            const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
+            document.getElementById('progress-percent-text').innerText = `${percent}%`;
+            document.getElementById('progress-bar-fill').style.width = `${percent}%`;
+
+            // Pick motivational quote based on percentage threshold
+            let selectedQuote = motivationalQuotes[0];
+            for (let i = motivationalQuotes.length - 1; i >= 0; i--) {
+                if (percent >= motivationalQuotes[i].threshold) {
+                    selectedQuote = motivationalQuotes[i];
+                    break;
+                }
+            }
+
+            document.getElementById('motivation-title').innerText = selectedQuote.title;
+            document.getElementById('motivation-quote').innerText = `"${selectedQuote.quote}"`;
+        }
+
+        function requestNotificationPermission() {
+            if ('Notification' in window) {
+                Notification.requestPermission().then(permission => {
+                    if (permission === 'granted') {
+                        document.getElementById('notif-btn').classList.add('hidden');
+                        showToast("تم تفعيل التنبيهات", "ستتلقى إشعارات قبل مواعيد مهامك الجامعية.");
+                    }
+                });
+            }
+        }
+
+        function checkReminders() {
+            const now = new Date();
+            tasks.forEach(task => {
+                if (!task.completed && !task.notified && task.reminder !== '0') {
+                    const startTime = new Date(task.start);
+                    const reminderMinutes = parseInt(task.reminder);
+                    const reminderTime = new Date(startTime.getTime() - (reminderMinutes * 60 * 1000));
+
+                    if (now >= reminderTime && now < startTime) {
+                        task.notified = true;
+                        saveTasksToStorage();
+
+                        // Fire browser notification if allowed
+                        if ('Notification' in window && Notification.permission === 'granted') {
+                            new Notification(`تذكير بمهمة: ${task.title}`, {
+                                body: `ستبدأ المهمة للمادة (${task.subject}) خلال ${reminderMinutes} دقيقة.`,
+                                icon: 'https://cdn-icons-png.flaticon.com/512/2991/2991106.png'
+                            });
+                        }
+
+                        // Fire Toast
+                        showToast(`تذكير: ${task.title}`, `موعد البدء قريب جدًا! (${task.subject})`);
+                    }
+                }
+            });
+        }
+
+        // Toast Helper
+        function showToast(title, message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-title').innerText = title;
+            document.getElementById('toast-msg').innerText = message;
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3500);
+        }
+
+        // Confetti Celebration Effect
+        function triggerConfetti() {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 80,
+                    spread: 70,
+                    origin: { y: 0.7 }
+                });
+            }
+        }
+    </script>
+</body>
+</html>
